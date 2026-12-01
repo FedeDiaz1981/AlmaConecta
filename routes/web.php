@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 use App\Models\User;
+use App\Models\Profile;
 use App\Models\Specialty;
 
 use App\Http\Controllers\ProfileController;
@@ -172,6 +173,36 @@ Route::get('/__seed-admin', function (Request $r) use ($safe) {
 |--------------------------------------------------------------------------
 */
 Route::view('/', 'landing')->name('landing');
+
+// Sitemap público para buscadores. Solo incluye páginas y perfiles indexables.
+Route::get('/sitemap.xml', function () {
+    $urls = collect([
+        [url('/'), now()],
+        [url('/portal'), now()],
+    ]);
+
+    Profile::query()
+        ->where('status', 'approved')
+        ->where(function ($query) {
+            $query->where('is_suspended', false)
+                ->orWhereNull('is_suspended');
+        })
+        ->orderBy('id')
+        ->get(['slug', 'updated_at', 'approved_at'])
+        ->each(function (Profile $profile) use ($urls) {
+            $urls->push([
+                route('profiles.show', ['slug' => $profile->slug]),
+                $profile->updated_at ?? $profile->approved_at ?? now(),
+            ]);
+        });
+
+    $xml = view('sitemap', compact('urls'))->render();
+
+    return response($xml, 200, [
+        'Content-Type' => 'application/xml; charset=UTF-8',
+        'Cache-Control' => 'public, max-age=3600',
+    ]);
+})->name('sitemap');
 
 Route::get('/portal', function () use ($safe) {
     if (env('BYPASS_HOME', false)) {
