@@ -1,6 +1,7 @@
 # Laravel / PHP
 /vendor/
 /bootstrap/cache/
+/database/local.sqlite
 /storage/*.key
 /storage/logs/
 storage/*.cache

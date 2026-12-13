@@ -8,7 +8,7 @@
             <div class="bg-blueNight/80 border border-blueMid shadow-soft rounded-2xl p-6">
 
                 @php
-                    /** @var \Illuminate\Support\Collection $users */
+                    /** @var \Illuminate\Contracts\Pagination\LengthAwarePaginator $users */
                     $users = $users ?? collect();
                     $pendingCount = $pendingCount ?? 0;
                 @endphp
@@ -21,7 +21,7 @@
                         </h2>
                         <span
                             class="inline-flex items-center justify-center text-xs px-2 py-1 rounded-full bg-blueDeep text-silver/80">
-                            {{ $users->count() }}
+                            {{ method_exists($users, 'total') ? $users->total() : $users->count() }}
                         </span>
                     </div>
 
@@ -151,7 +151,7 @@
                                             default     => 'bg-slate-700 text-silver',
                                         };
 
-                                        $slug = \App\Models\Profile::where('user_id', $u->id)->value('slug');
+                                        $slug = $u->profile?->slug;
                                     @endphp
 
                                     <tr>
@@ -243,6 +243,12 @@
                             </tbody>
                         </table>
                     </div>
+
+                    @if (method_exists($users, 'hasPages') && $users->hasPages())
+                        <div class="mt-5">
+                            {{ $users->withQueryString()->links() }}
+                        </div>
+                    @endif
 
                     <p class="text-xs text-silver/60 mt-3">
                         Podés usar el buscador del navegador (Ctrl+F / Cmd+F) para buscar por nombre, email, etc.

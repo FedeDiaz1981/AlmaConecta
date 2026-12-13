@@ -10,12 +10,13 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Usuarios activos / suspendidos para la tabla
+        // Usuarios activos / suspendidos, paginados para evitar una tabla interminable.
         $users = User::query()
+            ->with(['profile:id,user_id,slug'])
             ->whereIn('account_status', ['active', 'suspended'])
             ->select('id', 'name', 'email', 'role', 'account_status', 'created_at')
             ->orderByDesc('id')
-            ->get();
+            ->paginate(25);
 
         // Pendientes de aprobación:
         // - cuentas nuevas (account_status = pending)
